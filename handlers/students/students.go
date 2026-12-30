@@ -16,6 +16,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 )
 
@@ -206,7 +207,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	nim := strings.TrimSpace(form.NIM)
+	nim := actions.NormalizeNIM(form.NIM)
+	if !actions.IsValidNIM(nim) {
+		return web.Invalid("nim", "NIM hanya boleh berisi huruf dan angka tanpa spasi.")
+	}
 	username := strings.ToLower(nim)
 	exists, err := db.Table("users").Where("username", "=", username).Exists(r)
 	if err != nil {
@@ -248,7 +252,10 @@ func StoreDirect(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	nim := strings.TrimSpace(form.NIM)
+	nim := actions.NormalizeNIM(form.NIM)
+	if !actions.IsValidNIM(nim) {
+		return web.Invalid("nim", "NIM hanya boleh berisi huruf dan angka tanpa spasi.")
+	}
 	username := strings.ToLower(nim)
 	exists, err := db.Table("users").Where("username", "=", username).Exists(r)
 	if err != nil {
@@ -308,7 +315,10 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	nim := strings.TrimSpace(form.NIM)
+	nim := actions.NormalizeNIM(form.NIM)
+	if !actions.IsValidNIM(nim) {
+		return web.Invalid("nim", "NIM hanya boleh berisi huruf dan angka tanpa spasi.")
+	}
 	username := strings.ToLower(nim)
 	dup, err := db.Table("users").
 		Where("username", "=", username).

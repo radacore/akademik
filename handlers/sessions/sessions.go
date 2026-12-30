@@ -51,8 +51,14 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	if err := auth.Attempt(r, ident, form.Password, form.Remember); err != nil {
-		_ = rate.Hit(r, key, limit)
-		return web.Invalid("username", "NIM / username atau password tidak sesuai.")
+		// Jika mahasiswa mengetik password awal berupa NIM dengan huruf kecil, cocokkan otomatis ke NIM huruf besar
+		if strings.EqualFold(strings.TrimSpace(form.Password), ident) {
+			err = auth.Attempt(r, ident, strings.ToUpper(strings.TrimSpace(form.Password)), form.Remember)
+		}
+		if err != nil {
+			_ = rate.Hit(r, key, limit)
+			return web.Invalid("username", "NIM / username atau password tidak sesuai.")
+		}
 	}
 
 	_ = rate.Clear(r, key)

@@ -48,10 +48,11 @@ function parsePreviewCSV(text: string): PreviewRow[] {
 
     for (let i = start; i < lines.length; i++) {
         const cols = lines[i].split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
-        const nim = cols[nimIdx] ?? '';
+        const nim = (cols[nimIdx] ?? '').toUpperCase();
         const name = cols[nameIdx] ?? '';
         let error: string | undefined;
         if (!nim) error = 'NIM kosong';
+        else if (!/^[A-Z0-9][A-Z0-9._-]{0,29}$/.test(nim)) error = 'NIM hanya boleh huruf & angka tanpa spasi';
         else if (!name) error = 'Nama kosong';
         out.push({ line: i + 1, nim, name, error });
     }
@@ -166,7 +167,7 @@ export default function ClassesImport({
                             rows={6}
                             value={csvText}
                             onChange={(e) => setCsvText(e.target.value)}
-                            placeholder={"nim,nama\n24010010,Budi Santoso\n24010011,Citra Lestari"}
+                            placeholder={"nim,nama\nAK240010,Budi Santoso\nAK240011,Citra Lestari"}
                             className="mt-1.5 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 font-mono text-xs focus:border-[#0E4D45] focus:bg-white focus:outline-none"
                         />
                         {errors.file && <p className="mt-1 text-xs font-medium text-red-600">{errors.file}</p>}

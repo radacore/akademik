@@ -1,3 +1,4 @@
+import { Head } from '@inertiajs/react';
 import { search, searchKeymap } from '@codemirror/search';
 import {
     SandpackCodeEditor,
@@ -385,6 +386,7 @@ export default function ReaderPlayground({ course, classroom, lesson }: Props) {
                 dark ? 'bg-[#091412] text-white' : 'bg-[#F5F6F1] text-[#112420]'
             }`}
         >
+            <Head title={`Live Playground · P${lesson.meeting_number} ${lesson.title}`} />
             <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-gradient-to-r from-[#0E4D45] via-[#0F534A] to-[#0B3F39] px-4 py-2.5 text-white sm:px-5">
                 <div className="flex min-w-0 items-center gap-2.5">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15">

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"regexp"
 	"strings"
 
 	"go.laravel.com/db"
@@ -30,6 +31,16 @@ type ImportSummary struct {
 	UpdatedCount int                `json:"updated_count"`
 	FailedCount  int                `json:"failed_count"`
 	Rows         []StudentImportRow `json:"rows"`
+}
+
+var validNIMRx = regexp.MustCompile(`^[A-Z0-9][A-Z0-9._-]{0,29}$`)
+
+func NormalizeNIM(raw string) string {
+	return strings.ToUpper(strings.TrimSpace(raw))
+}
+
+func IsValidNIM(nim string) bool {
+	return validNIMRx.MatchString(nim)
 }
 
 func ParseStudentCSV(raw []byte) ([]StudentImportRow, error) {
@@ -83,7 +94,7 @@ func ParseStudentCSV(raw []byte) ([]StudentImportRow, error) {
 
 		var nim, name string
 		if nimCol < len(record) {
-			nim = strings.TrimSpace(record[nimCol])
+			nim = NormalizeNIM(record[nimCol])
 		}
 		if nameCol < len(record) {
 			name = strings.TrimSpace(record[nameCol])
@@ -104,6 +115,9 @@ func ParseStudentCSV(raw []byte) ([]StudentImportRow, error) {
 		} else if len(nim) > 30 {
 			row.Status = "error"
 			row.Error = "NIM melebihi 30 karakter"
+		} else if !IsValidNIM(nim) {
+			row.Status = "error"
+			row.Error = "NIM hanya boleh huruf & angka tanpa spasi"
 		}
 		rows = append(rows, row)
 	}
@@ -152,7 +166,7 @@ func ImportStudentsToClassroom(
 				continue
 			}
 
-			normNIM := strings.TrimSpace(row.NIM)
+			normNIM := NormalizeNIM(row.NIM)
 			key := strings.ToLower(normNIM)
 			if seen[key] {
 				row.Status = "error"

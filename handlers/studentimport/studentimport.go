@@ -106,6 +106,6 @@ func Template(r *web.Request) *web.Response {
 	if err := auth.Authorize(r, models.RequireLecturer()); err != nil {
 		return web.Fail(err)
 	}
-	csvBody := "nim,nama\n24010010,Budi Santoso\n24010011,Citra Lestari\n"
+	csvBody := "nim,nama\nAK240010,Budi Santoso\nAK240011,Citra Lestari\n"
 	return web.Attachment("template_import_mahasiswa.csv", strings.NewReader(csvBody))
 }

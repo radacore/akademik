@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 export default function ErrorPage({ status }: { status?: number }) {
     const code = status ?? 404;
@@ -11,6 +11,7 @@ export default function ErrorPage({ status }: { status?: number }) {
 
     return (
         <div className="flex min-h-screen items-center justify-center bg-[#F5F6F1] px-5">
+            <Head title={`${code} ${title}`} />
             <div className="card-surface max-w-md p-8 text-center">
                 <p className="font-mono text-4xl font-bold text-[#0E4D45]">{code}</p>
                 <h1 className="mt-2 text-lg font-semibold text-[#112420]">{title}</h1>

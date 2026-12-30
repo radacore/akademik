@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 )
 
@@ -24,7 +25,9 @@ func Store(r *web.Request) *web.Response {
 		return web.Abort(403)
 	}
 
-	hashed, err := hash.Make(r, *student.NIM)
+	nim := actions.NormalizeNIM(*student.NIM)
+	student.NIM = &nim
+	hashed, err := hash.Make(r, nim)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -34,7 +37,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "success", "Password "+student.Name+" berhasil direset kembali ke NIM ("+*student.NIM+").")
+	inertia.Flash(r, "success", "Password "+student.Name+" berhasil direset kembali ke NIM ("+nim+").")
 	if strings.TrimSpace(r.URL.Query().Get("from")) == "students" || student.ClassroomID == nil {
 		return web.RedirectRoute("admin.students.index")
 	}

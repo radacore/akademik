@@ -294,8 +294,11 @@ export default function ClassesShow({ classroom, courses, students }: Props) {
                                     name="nim"
                                     type="text"
                                     required
-                                    placeholder="24010099"
-                                    className="mt-1 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 font-mono text-sm focus:border-[#0E4D45] focus:bg-white focus:outline-none"
+                                    placeholder="Contoh: AK240099"
+                                    onInput={(e) => {
+                                        e.currentTarget.value = e.currentTarget.value.toUpperCase();
+                                    }}
+                                    className="mt-1 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 font-mono text-sm uppercase focus:border-[#0E4D45] focus:bg-white focus:outline-none"
                                 />
                                 {errors.nim && <p className="mt-1 text-xs text-red-600">{errors.nim}</p>}
                             </div>

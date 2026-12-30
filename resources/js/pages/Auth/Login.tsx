@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
 import { ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 
@@ -13,6 +13,7 @@ export default function Login() {
 
     return (
         <div className="flex min-h-screen flex-col bg-[#F5F6F1]">
+            <Head title="Masuk" />
             <div className="bg-gradient-to-br from-[#0E4D45] via-[#0F534A] to-[#0B3F39] px-5 pt-10 pb-28 text-white">
                 <div className="animate-hero mx-auto max-w-md text-center">
                     <div className="inline-flex items-center gap-2.5">

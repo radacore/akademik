@@ -571,9 +571,9 @@ export default function StudentsIndex({
                             type="text"
                             required
                             value={createNIM}
-                            onChange={(e) => setCreateNIM(e.target.value)}
-                            placeholder="24010099"
-                            className="mt-1 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 font-mono text-sm focus:border-[#0E4D45] focus:bg-white focus:outline-none"
+                            onChange={(e) => setCreateNIM(e.target.value.toUpperCase())}
+                            placeholder="Contoh: AK240099"
+                            className="mt-1 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 font-mono text-sm uppercase focus:border-[#0E4D45] focus:bg-white focus:outline-none"
                         />
                         {errors.nim && <p className="mt-1 text-xs text-red-600">{errors.nim}</p>}
                     </div>
@@ -636,8 +636,8 @@ export default function StudentsIndex({
                             type="text"
                             required
                             value={editNIM}
-                            onChange={(e) => setEditNIM(e.target.value)}
-                            className="mt-1 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 font-mono text-sm focus:border-[#0E4D45] focus:bg-white focus:outline-none"
+                            onChange={(e) => setEditNIM(e.target.value.toUpperCase())}
+                            className="mt-1 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 font-mono text-sm uppercase focus:border-[#0E4D45] focus:bg-white focus:outline-none"
                         />
                         {errors.nim && <p className="mt-1 text-xs text-red-600">{errors.nim}</p>}
                     </div>

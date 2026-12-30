@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Code2, ExternalLink, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { Code2, ExternalLink, Maximize2, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
 import { ConfirmModal } from '../../components/ConfirmModal';
@@ -57,6 +57,7 @@ export default function ShowcasesIndex({ showcases, classes, filters }: Props) {
     const [savingReview, setSavingReview] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState<ShowcaseRow | null>(null);
     const [deleting, setDeleting] = useState(false);
+    const [zoomTarget, setZoomTarget] = useState<ShowcaseRow | null>(null);
 
     function applyFilter(e: FormEvent) {
         e.preventDefault();
@@ -163,7 +164,7 @@ export default function ShowcasesIndex({ showcases, classes, filters }: Props) {
                     <Sparkles className="mx-auto h-10 w-10 text-[#0E4D45]/40" />
                     <h2 className="mt-3 text-base font-semibold text-[#112420]">Belum Ada Proyek Showcase</h2>
                     <p className="mt-1 text-xs text-slate-500">
-                        Proyek UTS dan UAS yang dipublikasikan ke Vercel/Netlify/GitHub Pages akan tampil di sini.
+                        Screenshot hasil praktik Live Playground, latihan mandiri, maupun proyek akhir mahasiswa akan tampil di sini.
                     </p>
                 </div>
             ) : (
@@ -175,17 +176,28 @@ export default function ShowcasesIndex({ showcases, classes, filters }: Props) {
                             <article key={sc.id} className="card-surface flex flex-col overflow-hidden">
                                 <div className="relative aspect-[16/10] bg-gradient-to-br from-[#0E4D45]/10 to-[#ECF2F0]">
                                     {sc.thumbnail_path ? (
-                                        <img
-                                            src={`/showcases/${sc.id}/thumbnail`}
-                                            alt={sc.title}
-                                            className="h-full w-full object-cover"
-                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setZoomTarget(sc)}
+                                            title="Klik untuk memperbesar gambar"
+                                            className="group relative block h-full w-full cursor-zoom-in overflow-hidden"
+                                        >
+                                            <img
+                                                src={`/showcases/${sc.id}/thumbnail`}
+                                                alt={sc.title}
+                                                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                                            />
+                                            <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+                                                <Maximize2 className="h-3 w-3" />
+                                                <span>Perbesar</span>
+                                            </span>
+                                        </button>
                                     ) : (
                                         <div className="flex h-full items-center justify-center text-xs font-semibold text-[#0E4D45]/60">
                                             {sc.course_title}
                                         </div>
                                     )}
-                                    <div className="absolute top-3 right-3">
+                                    <div className="pointer-events-none absolute top-3 right-3">
                                         <StatusBadge status={sc.status} />
                                     </div>
                                 </div>
@@ -225,24 +237,38 @@ export default function ShowcasesIndex({ showcases, classes, filters }: Props) {
                                     )}
 
                                     <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
-                                        <a
-                                            href={sc.demo_url}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="inline-flex items-center gap-1.5 rounded-full bg-[#0E4D45] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0B3E38]"
-                                        >
-                                            <ExternalLink className="h-3.5 w-3.5" />
-                                            <span>Live Demo</span>
-                                        </a>
-                                        <a
-                                            href={sc.repo_url}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE4E0] px-3.5 py-2 text-xs font-semibold text-[#112420] hover:bg-[#FAFBF9]"
-                                        >
-                                            <Code2 className="h-3.5 w-3.5" />
-                                            <span>GitHub</span>
-                                        </a>
+                                        {sc.thumbnail_path && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setZoomTarget(sc)}
+                                                className="inline-flex items-center gap-1.5 rounded-full bg-[#0E4D45] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0B3E38]"
+                                            >
+                                                <Maximize2 className="h-3.5 w-3.5" />
+                                                <span>Lihat Gambar</span>
+                                            </button>
+                                        )}
+                                        {sc.demo_url && (
+                                            <a
+                                                href={sc.demo_url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE4E0] px-3.5 py-2 text-xs font-semibold text-[#0E4D45] hover:bg-[#ECF2F0]"
+                                            >
+                                                <ExternalLink className="h-3.5 w-3.5" />
+                                                <span>Live Demo</span>
+                                            </a>
+                                        )}
+                                        {sc.repo_url && (
+                                            <a
+                                                href={sc.repo_url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE4E0] px-3.5 py-2 text-xs font-semibold text-[#112420] hover:bg-[#FAFBF9]"
+                                            >
+                                                <Code2 className="h-3.5 w-3.5" />
+                                                <span>GitHub</span>
+                                            </a>
+                                        )}
                                         {isLecturer && (
                                             <button
                                                 type="button"
@@ -328,6 +354,62 @@ export default function ShowcasesIndex({ showcases, classes, filters }: Props) {
                         </button>
                     </div>
                 </form>
+            </Modal>
+
+            <Modal
+                open={zoomTarget !== null}
+                onClose={() => setZoomTarget(null)}
+                title={zoomTarget?.title ?? 'Pratinjau Karya'}
+                subtitle={
+                    zoomTarget
+                        ? `${zoomTarget.student_name}${zoomTarget.student_nim ? ` (${zoomTarget.student_nim})` : ''} · ${zoomTarget.classroom_code}`
+                        : undefined
+                }
+                maxWidth="xl"
+            >
+                {zoomTarget && (
+                    <div className="space-y-4">
+                        <div className="overflow-hidden rounded-2xl border border-[#E7ECE9] bg-[#FAFBF9]">
+                            <img
+                                src={`/showcases/${zoomTarget.id}/thumbnail`}
+                                alt={zoomTarget.title}
+                                className="mx-auto max-h-[70vh] w-full object-contain"
+                            />
+                        </div>
+                        <p className="text-xs leading-relaxed text-slate-600">{zoomTarget.description}</p>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                            {zoomTarget.demo_url && (
+                                <a
+                                    href={zoomTarget.demo_url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE4E0] px-4 py-2 text-xs font-semibold text-[#0E4D45] hover:bg-[#ECF2F0]"
+                                >
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                    <span>Live Demo</span>
+                                </a>
+                            )}
+                            {zoomTarget.repo_url && (
+                                <a
+                                    href={zoomTarget.repo_url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE4E0] px-4 py-2 text-xs font-semibold text-[#112420] hover:bg-[#FAFBF9]"
+                                >
+                                    <Code2 className="h-3.5 w-3.5" />
+                                    <span>GitHub</span>
+                                </a>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setZoomTarget(null)}
+                                className="rounded-full bg-[#0E4D45] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0B3E38]"
+                            >
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                )}
             </Modal>
 
             <ConfirmModal

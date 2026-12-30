@@ -64,8 +64,8 @@ func (f *StoreShowcaseForm) Rules() validation.Rules {
 		rule.Field(&f.ProjectType, rule.Required, rule.In(models.ShowcaseTypeUTS, models.ShowcaseTypeUAS, models.ShowcaseTypePractice)),
 		rule.Field(&f.Title, rule.Required, rule.Max(200)),
 		rule.Field(&f.Description, rule.Required, rule.Max(2000)),
-		rule.Field(&f.DemoURL, rule.Required, rule.Max(500)),
-		rule.Field(&f.RepoURL, rule.Required, rule.Max(500)),
+		rule.Field(&f.DemoURL, rule.Max(500)),
+		rule.Field(&f.RepoURL, rule.Max(500)),
 	)
 }
 
@@ -167,11 +167,17 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if !strings.HasPrefix(form.DemoURL, "http://") && !strings.HasPrefix(form.DemoURL, "https://") {
+	demoURL := strings.TrimSpace(form.DemoURL)
+	repoURL := strings.TrimSpace(form.RepoURL)
+
+	if demoURL != "" && !strings.HasPrefix(demoURL, "http://") && !strings.HasPrefix(demoURL, "https://") {
 		return web.Invalid("demo_url", "URL Live Demo harus diawali http:// atau https://")
 	}
-	if !strings.HasPrefix(form.RepoURL, "http://") && !strings.HasPrefix(form.RepoURL, "https://") {
+	if repoURL != "" && !strings.HasPrefix(repoURL, "http://") && !strings.HasPrefix(repoURL, "https://") {
 		return web.Invalid("repo_url", "URL Repository harus diawali http:// atau https://")
+	}
+	if form.Thumbnail == nil && demoURL == "" {
+		return web.Invalid("thumbnail", "Unggah minimal 1 gambar / screenshot hasil karya Anda.")
 	}
 
 	var thumbPtr *string

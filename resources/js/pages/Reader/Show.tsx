@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     ArrowDown,
     ArrowLeft,
@@ -425,6 +425,13 @@ export default function ReaderShow({
                 dark ? 'bg-[#091412] text-[#ECF2F0]' : 'bg-[#F5F6F1] text-[#112420]'
             }`}
         >
+            <Head
+                title={
+                    lesson
+                        ? `P${lesson.meeting_number}: ${lesson.title} — ${course.title}`
+                        : course.title
+                }
+            />
             <ToastContainer flash={flash} />
             <header className="sticky top-0 z-40 border-b border-white/10 bg-gradient-to-r from-[#0E4D45] via-[#0F534A] to-[#0B3F39] text-white">
                 <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">

@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     BookMarked,
     BookOpen,
@@ -19,6 +19,7 @@ import { ToastContainer } from '../components/ToastContainer';
 import type { SharedPageProps } from '../types/app';
 
 interface AppLayoutProps {
+    pageTitle?: string;
     heroEyebrow?: string;
     heroTitle: string;
     heroActions?: ReactNode;
@@ -34,6 +35,7 @@ function getInitials(name: string): string {
 }
 
 export function AppLayout({
+    pageTitle,
     heroEyebrow,
     heroTitle,
     heroActions,
@@ -79,6 +81,7 @@ export function AppLayout({
 
     return (
         <div className="flex min-h-screen flex-col bg-[#F5F6F1] text-[#112420]">
+            <Head title={pageTitle ?? heroTitle} />
             <ToastContainer flash={flash} />
             <div className="bg-gradient-to-br from-[#0E4D45] via-[#0F534A] to-[#0B3F39] text-white">
                 <header className="border-b border-white/10">
