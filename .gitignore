@@ -1,0 +1,10 @@
+/node_modules
+/public/build
+/public/hot
+/bootstrap/ssr
+/storage/*.key
+/storage/framework/air*
+/storage/app/private/*
+/labweb-campus
+.env
+.DS_Store
