@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/db"
@@ -101,25 +102,49 @@ func seedDefault(ctx context.Context) error {
 		{as25.ID, "25020001", "Aulia Rahmawati"},
 		{as25.ID, "25020002", "Dimas Agung Saputra"},
 		{as25.ID, "25020003", "Nabila Azzahra"},
+		// Mahasiswa Angkatan 2025 (NIM E1B125xxx — HURUF BESAR)
+		{as25.ID, "E1B125001", "ENGKI KENDEK SAKA'"},
+		{as25.ID, "E1B125002", "RAMADIKA ALIM"},
+		{as25.ID, "E1B125003", "SAFWAN"},
+		{as25.ID, "E1B125004", "NADIA RACHEL IMAWAN"},
+		{as25.ID, "E1B125005", "REWARDS MALINO"},
+		{as25.ID, "E1B125006", "INTAN HUMAYROH"},
+		{as25.ID, "E1B125007", "JELITA WATI RUMAKAT"},
+		{as25.ID, "E1B125008", "BLISE GALLILEO PASCAL KAMATI"},
+		{as25.ID, "E1B125009", "LENA RESKI JAYANTI"},
+		{as25.ID, "E1B125010", "SYARIFAH ASYURAH AKBAR"},
+		{as25.ID, "E1B125011", "RANI ARIYANTI HORU"},
+		{as25.ID, "E1B125012", "MUHAMMAD PRIMA FADHILLAH"},
+		{as25.ID, "E1B125013", "PUTRI"},
+		{as25.ID, "E1B125014", "ZIN NUR AIN"},
+		{as25.ID, "E1B125015", "RINALDI HAMID"},
+		{as25.ID, "E1B125016", "AHMAD FAISAL SAH"},
 	}
 
 	for _, s := range sampleStudents {
-		exists, err := db.Table("users").Where("username", "=", s.NIM).Exists(ctx)
-		if err != nil {
-			return err
-		}
-		if exists {
+		upperNIM := strings.ToUpper(strings.TrimSpace(s.NIM))
+		existing, findErr := model.Query[models.User]().
+			WhereRaw("lower(username) = ?", strings.ToLower(upperNIM)).
+			First(ctx)
+		if findErr == nil {
+			// Pastikan username & NIM mahasiswa selalu HURUF BESAR
+			if existing.Role == models.RoleStudent && (existing.Username != upperNIM || existing.NIM == nil || *existing.NIM != upperNIM) {
+				nim := upperNIM
+				existing.Username = upperNIM
+				existing.NIM = &nim
+				_ = model.Save(ctx, &existing)
+			}
 			continue
 		}
-		hashed, err := hash.Make(ctx, s.NIM)
+		hashed, err := hash.Make(ctx, upperNIM)
 		if err != nil {
 			return err
 		}
 		cid := s.ClassroomID
-		nim := s.NIM
+		nim := upperNIM
 		u := models.User{
 			ClassroomID:        &cid,
-			Username:           s.NIM,
+			Username:           upperNIM,
 			NIM:                &nim,
 			Name:               s.Name,
 			Password:           hashed,
@@ -131,6 +156,9 @@ func seedDefault(ctx context.Context) error {
 			return err
 		}
 	}
+
+	// Pastikan seluruh akun mahasiswa yang sudah ada di DB memiliki username & NIM HURUF BESAR
+	_, _ = db.Exec(ctx, `UPDATE users SET nim = UPPER(TRIM(nim)), username = UPPER(TRIM(nim)) WHERE role = 'student' AND nim IS NOT NULL AND (nim != UPPER(TRIM(nim)) OR username != UPPER(TRIM(nim)))`)
 
 	return nil
 }

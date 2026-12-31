@@ -6,6 +6,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/rate"
@@ -17,7 +18,7 @@ import (
 )
 
 type LoginForm struct {
-	Username string `json:"username" transform:"lowercase"`
+	Username string `json:"username"`
 	Password string `json:"password"`
 	Remember bool   `json:"remember"`
 }
@@ -39,9 +40,9 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	ident := strings.ToLower(strings.TrimSpace(form.Username))
+	ident := strings.TrimSpace(form.Username)
 	limit := rate.PerMinute(10)
-	key := "login:" + ident + "|" + r.IP()
+	key := "login:" + strings.ToLower(ident) + "|" + r.IP()
 
 	if _, err := rate.Check(r, key, limit); err != nil {
 		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
@@ -51,14 +52,14 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	if err := auth.Attempt(r, ident, form.Password, form.Remember); err != nil {
-		// Jika mahasiswa mengetik password awal berupa NIM dengan huruf kecil, cocokkan otomatis ke NIM huruf besar
-		if strings.EqualFold(strings.TrimSpace(form.Password), ident) {
-			err = auth.Attempt(r, ident, strings.ToUpper(strings.TrimSpace(form.Password)), form.Remember)
+		_ = rate.Hit(r, key, limit)
+		upperIdent := strings.ToUpper(ident)
+		if ident != upperIdent {
+			if hasUpperStudent, _ := db.Table("users").Where("role", "=", models.RoleStudent).Where("username", "=", upperIdent).Exists(r); hasUpperStudent {
+				return web.Invalid("username", "NIM mahasiswa wajib menggunakan HURUF BESAR (contoh: "+upperIdent+").")
+			}
 		}
-		if err != nil {
-			_ = rate.Hit(r, key, limit)
-			return web.Invalid("username", "NIM / username atau password tidak sesuai.")
-		}
+		return web.Invalid("username", "NIM / username atau password tidak sesuai. Pastikan NIM menggunakan HURUF BESAR.")
 	}
 
 	_ = rate.Clear(r, key)

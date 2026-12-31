@@ -211,8 +211,8 @@ func Store(r *web.Request) *web.Response {
 	if !actions.IsValidNIM(nim) {
 		return web.Invalid("nim", "NIM hanya boleh berisi huruf dan angka tanpa spasi.")
 	}
-	username := strings.ToLower(nim)
-	exists, err := db.Table("users").Where("username", "=", username).Exists(r)
+	username := nim
+	exists, err := db.Table("users").WhereRaw("lower(username) = ?", strings.ToLower(nim)).Exists(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -256,8 +256,8 @@ func StoreDirect(r *web.Request) *web.Response {
 	if !actions.IsValidNIM(nim) {
 		return web.Invalid("nim", "NIM hanya boleh berisi huruf dan angka tanpa spasi.")
 	}
-	username := strings.ToLower(nim)
-	exists, err := db.Table("users").Where("username", "=", username).Exists(r)
+	username := nim
+	exists, err := db.Table("users").WhereRaw("lower(username) = ?", strings.ToLower(nim)).Exists(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -319,9 +319,9 @@ func Update(r *web.Request) *web.Response {
 	if !actions.IsValidNIM(nim) {
 		return web.Invalid("nim", "NIM hanya boleh berisi huruf dan angka tanpa spasi.")
 	}
-	username := strings.ToLower(nim)
+	username := nim
 	dup, err := db.Table("users").
-		Where("username", "=", username).
+		WhereRaw("lower(username) = ?", strings.ToLower(nim)).
 		Where("id", "!=", student.ID).
 		Exists(r)
 	if err != nil {

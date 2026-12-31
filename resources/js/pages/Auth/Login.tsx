@@ -32,7 +32,7 @@ export default function Login() {
                         <div>
                             <h2 className="text-base font-semibold text-[#112420]">Masuk ke Portal</h2>
                             <p className="text-xs text-slate-500">
-                                Login pertama mahasiswa memakai NIM sebagai password awal.
+                                Login pertama mahasiswa memakai NIM (HURUF BESAR) sebagai username &amp; password awal.
                             </p>
                         </div>
                     </div>
@@ -53,7 +53,7 @@ export default function Login() {
                                         type="text"
                                         autoComplete="username"
                                         required
-                                        placeholder="Masukkan NIM atau username"
+                                        placeholder="Contoh: E1B125001 atau username"
                                         className="mt-1.5 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 text-sm text-[#112420] placeholder:text-slate-400 focus:border-[#0E4D45] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E4D45]/15"
                                     />
                                     {errors.username && (

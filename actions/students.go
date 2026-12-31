@@ -167,7 +167,7 @@ func ImportStudentsToClassroom(
 			}
 
 			normNIM := NormalizeNIM(row.NIM)
-			key := strings.ToLower(normNIM)
+			key := normNIM
 			if seen[key] {
 				row.Status = "error"
 				row.Error = "Duplikat NIM dalam file"
@@ -178,7 +178,7 @@ func ImportStudentsToClassroom(
 			}
 			seen[key] = true
 
-			existing, findErr := model.Query[models.User]().WhereEq("username", key).First(tx)
+			existing, findErr := model.Query[models.User]().WhereRaw("lower(username) = ?", strings.ToLower(normNIM)).First(tx)
 			if findErr == nil {
 				if existing.Role != models.RoleStudent {
 					row.Status = "error"
@@ -191,6 +191,7 @@ func ImportStudentsToClassroom(
 				cid := classroomID
 				nimVal := normNIM
 				existing.ClassroomID = &cid
+				existing.Username = normNIM
 				existing.NIM = &nimVal
 				existing.Name = row.Name
 				existing.IsActive = true
