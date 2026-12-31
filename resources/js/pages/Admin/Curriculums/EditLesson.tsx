@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
+import { Modal } from '../../../components/Modal';
 import { AppLayout } from '../../../layouts/AppLayout';
 import type { SharedPageProps } from '../../../types/app';
 
@@ -401,6 +402,11 @@ export default function EditLesson({
 
     const [mdFile, setMdFile] = useState<File | null>(null);
     const [importing, setImporting] = useState(false);
+    const [showQuizImportModal, setShowQuizImportModal] = useState(false);
+    const [quizFile, setQuizFile] = useState<File | null>(null);
+    const [quizJSONText, setQuizJSONText] = useState('');
+    const [quizImportMode, setQuizImportMode] = useState<'replace' | 'append'>('replace');
+    const [importingQuiz, setImportingQuiz] = useState(false);
     const [uploadingImage, setUploadingImage] = useState(false);
     const [imageError, setImageError] = useState<string | null>(null);
     const contentTextareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -425,6 +431,30 @@ export default function EditLesson({
                 preserveScroll: true,
                 onSuccess: () => setMdFile(null),
                 onFinish: () => setImporting(false),
+            },
+        );
+    }
+
+    function handleImportQuizzes(e: FormEvent) {
+        e.preventDefault();
+        if (!quizFile && !quizJSONText.trim()) return;
+        setImportingQuiz(true);
+        router.post(
+            `/admin/lessons/${lesson.id}/quizzes/import`,
+            {
+                file: quizFile ?? undefined,
+                json_text: quizFile ? '' : quizJSONText,
+                mode: quizImportMode,
+            },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => {
+                    setQuizFile(null);
+                    setQuizJSONText('');
+                    setShowQuizImportModal(false);
+                },
+                onFinish: () => setImportingQuiz(false),
             },
         );
     }
@@ -915,17 +945,41 @@ export default function EditLesson({
                         </div>
 
                         <section className="card-surface p-6">
-                            <div className="flex items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div>
                                     <h2 className="text-base font-semibold text-[#112420]">
                                         Soal Mini Kuis Tersimpan ({questions.length})
                                     </h2>
                                     <p className="text-xs text-slate-500">
-                                        Diperbarui otomatis saat Anda mengimpor Excel (sheet Kuis) atau file Markdown
-                                        dengan blok <code className="font-mono">LABWEB_QUIZ_JSON</code>.
+                                        Kelola soal lewat <strong>Export / Import JSON</strong> di kanan, atau otomatis
+                                        saat mengimpor Markdown dengan blok <code className="font-mono">LABWEB_QUIZ_JSON</code>.
                                     </p>
                                 </div>
+
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <a
+                                        href={`/admin/lessons/${lesson.id}/quizzes/export`}
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE4E0] bg-white px-4 py-2 text-xs font-semibold text-[#0E4D45] transition-colors hover:border-[#0E4D45] hover:bg-[#ECF2F0]"
+                                    >
+                                        <Download className="h-3.5 w-3.5" />
+                                        <span>{questions.length > 0 ? 'Export JSON' : 'Unduh Template JSON'}</span>
+                                    </a>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowQuizImportModal(true)}
+                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#0E4D45] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B3E38]"
+                                    >
+                                        <Upload className="h-3.5 w-3.5" />
+                                        <span>Import JSON</span>
+                                    </button>
+                                </div>
                             </div>
+
+                            {pageErrors.quiz_file && (
+                                <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700">
+                                    {pageErrors.quiz_file}
+                                </p>
+                            )}
 
                             {questions.length === 0 ? (
                                 <p className="mt-4 rounded-2xl bg-[#FAFBF9] p-5 text-center text-xs text-slate-500">
@@ -967,6 +1021,85 @@ export default function EditLesson({
                             )}
                         </section>
             </div>
+
+            <Modal
+                open={showQuizImportModal}
+                onClose={() => setShowQuizImportModal(false)}
+                title="Import Soal Mini Kuis (.json)"
+                subtitle="Unggah file hasil Export JSON atau tempelkan array JSON soal kuis secara langsung."
+                maxWidth="lg"
+                icon={
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECF2F0] text-[#0E4D45]">
+                        <Upload className="h-5 w-5" />
+                    </span>
+                }
+            >
+                <form onSubmit={handleImportQuizzes} className="space-y-4">
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700">
+                            Pilih File JSON (.json)
+                        </label>
+                        <label className="mt-1.5 flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed border-[#DCE4E0] bg-[#FAFBF9] px-4 py-3.5 text-xs transition-colors hover:border-[#0E4D45]">
+                            <Upload className="h-4 w-4 shrink-0 text-[#0E4D45]" />
+                            <span className="truncate font-medium text-[#112420]">
+                                {quizFile ? quizFile.name : 'Klik untuk pilih file .json (maks. 2 MB)'}
+                            </span>
+                            <input
+                                type="file"
+                                accept=".json,application/json"
+                                className="hidden"
+                                onChange={(e) => setQuizFile(e.target.files?.[0] ?? null)}
+                            />
+                        </label>
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700">
+                            Atau Tempelkan JSON Langsung (opsional jika tidak unggah file)
+                        </label>
+                        <textarea
+                            rows={6}
+                            value={quizJSONText}
+                            onChange={(e) => setQuizJSONText(e.target.value)}
+                            placeholder={'[\n  {\n    "question_text": "Pertanyaan...",\n    "options": [{"key":"a","text":"..."},{"key":"b","text":"..."}],\n    "correct_key": "a",\n    "explanation": "Penjelasan..."\n  }\n]'}
+                            className="mt-1.5 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] p-3 font-mono text-xs text-[#112420] focus:border-[#0E4D45] focus:bg-white focus:outline-none"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700">Mode Import</label>
+                        <select
+                            value={quizImportMode}
+                            onChange={(e) => setQuizImportMode(e.target.value as 'replace' | 'append')}
+                            className="mt-1.5 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-medium text-[#112420] focus:border-[#0E4D45] focus:bg-white focus:outline-none"
+                        >
+                            <option value="replace">Ganti semua soal lama dengan soal dari file ini</option>
+                            <option value="append">Tambahkan ke belakang soal yang sudah ada</option>
+                        </select>
+                    </div>
+
+                    {pageErrors.quiz_file && (
+                        <p className="text-xs font-medium text-red-600">{pageErrors.quiz_file}</p>
+                    )}
+
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                        <button
+                            type="button"
+                            onClick={() => setShowQuizImportModal(false)}
+                            className="rounded-full border border-[#DCE4E0] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={importingQuiz || (!quizFile && !quizJSONText.trim())}
+                            className="rounded-full bg-[#0E4D45] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0B3E38] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {importingQuiz ? 'Mengimpor...' : 'Import Soal Kuis'}
+                        </button>
+                    </div>
+                </form>
+            </Modal>
         </AppLayout>
     );
 }

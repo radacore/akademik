@@ -126,6 +126,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Delete("/admin/lessons/{lesson}", lessons.Destroy).Name("admin.lessons.destroy")
 		route.Get("/admin/lessons/{lesson}/template", lessonimport.Template).Name("admin.lessons.template")
 		route.Post("/admin/lessons/{lesson}/import", lessonimport.Store).Name("admin.lessons.import")
+		route.Get("/admin/lessons/{lesson}/quizzes/export", lessonimport.ExportQuizzes).Name("admin.lessons.quizzes.export")
+		route.Post("/admin/lessons/{lesson}/quizzes/import", lessonimport.ImportQuizzes).Name("admin.lessons.quizzes.import")
 		route.Post("/admin/lessons/{lesson}/images", lessonmedia.StoreImage).Name("admin.lessons.images.store")
 	})
 
