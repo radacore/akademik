@@ -16,6 +16,12 @@ import (
 
 var All = []laravel.Seeder{
 	{Name: "default", Run: seedDefault},
+	{Name: "lecturer", Run: seedLecturerOnly},
+}
+
+func seedLecturerOnly(ctx context.Context) error {
+	_, err := ensureLecturer(ctx)
+	return err
 }
 
 type quizSeed struct {
