@@ -17,7 +17,6 @@ import (
 	"app/handlers/curriculumimport"
 	"app/handlers/curriculums"
 	"app/handlers/dashboard"
-	"app/handlers/leaderboard"
 	"app/handlers/lessonimport"
 	"app/handlers/lessonmedia"
 	"app/handlers/lessons"
@@ -62,14 +61,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/courses/{course}/lessons/{lesson}/verify", lessonverify.Store).Name("courses.lessons.verify")
 		route.Get("/lesson-media/{file}", lessonmedia.ShowImage).Name("lessons.media.show")
 
-		// Showcases & Leaderboard
+		// Showcases
 		route.Get("/showcases", showcases.Index).Name("showcases.index")
 		route.Get("/showcases/create", showcases.Create).Name("showcases.create")
 		route.Post("/showcases", showcases.Store).Name("showcases.store")
 		route.Delete("/showcases/{showcase}", showcases.Destroy).Name("showcases.destroy")
 		route.Put("/showcases/{showcase}/review", showcasereviews.Update).Name("showcases.review")
 		route.Get("/showcases/{showcase}/thumbnail", showcasefiles.Show).Name("showcases.thumbnail")
-		route.Get("/leaderboard", leaderboard.Index).Name("leaderboard.index")
 
 		// Lecturer Administration: 1. Classes -> 2. Courses -> 3. Import Students
 		route.Get("/admin/classes", classrooms.Index).Name("admin.classes.index")

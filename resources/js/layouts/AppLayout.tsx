@@ -9,7 +9,6 @@ import {
     LogOut,
     Menu,
     Sparkles,
-    Trophy,
     Users,
     X,
 } from 'lucide-react';
@@ -68,7 +67,6 @@ export function AppLayout({
         : [
               { label: 'Kelas Saya', href: '/dashboard', icon: BookMarked },
               { label: 'Showcase', href: '/showcases', icon: Sparkles },
-              { label: 'Leaderboard', href: '/leaderboard', icon: Trophy },
           ];
 
     function handleLogout() {

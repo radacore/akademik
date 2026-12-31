@@ -7,7 +7,6 @@ import {
     CheckCircle2,
     Circle,
     Sparkles,
-    Trophy,
 } from 'lucide-react';
 
 import { StatusBadge } from '../components/StatusBadge';
@@ -43,22 +42,13 @@ export default function StudentDashboard({ classroom, courses }: Props) {
             }
             heroTitle={user?.name ?? 'Mahasiswa'}
             heroActions={
-                <>
-                    <Link
-                        href="/showcases/create"
-                        className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/18"
-                    >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span>Kirim Showcase</span>
-                    </Link>
-                    <Link
-                        href="/leaderboard"
-                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#0E4D45] shadow-sm hover:bg-[#ECF2F0]"
-                    >
-                        <Trophy className="h-3.5 w-3.5" />
-                        <span>Leaderboard Kelas</span>
-                    </Link>
-                </>
+                <Link
+                    href="/showcases/create"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#0E4D45] shadow-sm hover:bg-[#ECF2F0]"
+                >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Kirim Showcase</span>
+                </Link>
             }
         >
             {user?.must_change_password && (
