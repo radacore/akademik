@@ -262,6 +262,23 @@ func VerifyLessonCheckpoint(
 	}, nil
 }
 
+func VerifyLessonNone(
+	ctx context.Context,
+	userID int64,
+	course models.Course,
+	lesson models.Lesson,
+) (VerificationResult, error) {
+	if err := markLessonCompleted(ctx, userID, course.ID, lesson.ID, true); err != nil {
+		return VerificationResult{}, err
+	}
+	return VerificationResult{
+		Passed:       true,
+		ScorePercent: 100,
+		CorrectCount: 1,
+		TotalCount:   1,
+	}, nil
+}
+
 func TouchLessonOpened(ctx context.Context, userID, courseID, lessonID int64) error {
 	now := date.Now(ctx)
 	existing, err := model.Query[models.LessonProgress]().

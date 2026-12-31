@@ -163,7 +163,10 @@ export default function ReaderShow({
     }, [lesson?.content_md]);
 
     useEffect(() => {
-        const sectionIds = [...headings.map((h) => h.id), 'verifikasi-modul'];
+        const sectionIds =
+            lesson?.verification_type === 'none'
+                ? headings.map((h) => h.id)
+                : [...headings.map((h) => h.id), 'verifikasi-modul'];
 
         function onScroll() {
             const doc = document.documentElement;
@@ -609,6 +612,37 @@ export default function ReaderShow({
                                     </div>
                                 </article>
 
+                                {lesson.verification_type === 'none' ? (
+                                    <section
+                                        className={`mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border p-5 sm:p-6 ${
+                                            dark
+                                                ? 'border-[#1B342F] bg-[#0E1D1A]'
+                                                : 'border-[#E7ECE9] bg-white shadow-[0_2px_12px_rgba(14,77,69,0.04)]'
+                                        }`}
+                                    >
+                                        {lesson.is_completed ? (
+                                            <div className="flex items-center gap-2.5 text-xs font-semibold text-[#0E4D45]">
+                                                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                                                <span>Modul ini sudah ditandai selesai pada progres kelas Anda.</span>
+                                            </div>
+                                        ) : (
+                                            <>
+                                                <p className={`text-xs ${dark ? 'text-[#9BB5AE]' : 'text-slate-600'}`}>
+                                                    Modul ini tidak memiliki kuis verifikasi. Klik tombol di kanan jika Anda sudah selesai mempelajari &amp; mempraktikkannya.
+                                                </p>
+                                                <form onSubmit={handleVerifySubmit}>
+                                                    <button
+                                                        type="submit"
+                                                        disabled={submitting}
+                                                        className="rounded-full bg-[#0E4D45] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B3E38] disabled:opacity-60"
+                                                    >
+                                                        {submitting ? 'Menyimpan...' : 'Tandai Selesai'}
+                                                    </button>
+                                                </form>
+                                            </>
+                                        )}
+                                    </section>
+                                ) : (
                                 <section
                                     id="verifikasi-modul"
                                     className={`mt-6 rounded-[20px] border p-6 sm:p-7 ${
@@ -809,6 +843,7 @@ export default function ReaderShow({
                                         </button>
                                     </form>
                                 </section>
+                                )}
 
                                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                                     {prevLesson ? (
@@ -936,6 +971,7 @@ export default function ReaderShow({
                                     </li>
                                 );
                             })}
+                            {lesson?.verification_type !== 'none' && (
                             <li>
                                 <a
                                     href="#verifikasi-modul"
@@ -953,6 +989,7 @@ export default function ReaderShow({
                                     Verifikasi Modul
                                 </a>
                             </li>
+                            )}
                         </ul>
 
                         <div className="mt-6 flex items-center justify-between border-t border-[#E7ECE9] pt-4 text-[11px] text-slate-500">

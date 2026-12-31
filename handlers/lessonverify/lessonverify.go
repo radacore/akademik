@@ -54,6 +54,8 @@ func Store(r *web.Request) *web.Response {
 
 	var result actions.VerificationResult
 	switch lesson.VerificationType {
+	case models.VerifyNone:
+		result, err = actions.VerifyLessonNone(r, user.ID, course, lesson)
 	case models.VerifyCheckpoint:
 		result, err = actions.VerifyLessonCheckpoint(r, user.ID, course, lesson, payload.CheckpointResponse, payload.Confirmed)
 		if errors.Is(err, actions.ErrVerificationInput) {
@@ -70,7 +72,9 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	r.Session().Put("verification_result", result)
-	if result.Passed {
+	if lesson.VerificationType == models.VerifyNone {
+		inertia.Flash(r, "success", "Modul ini berhasil ditandai selesai.")
+	} else if result.Passed {
 		inertia.Flash(r, "success", fmt.Sprintf("Verifikasi lulus (skor %d%%)! Modul ini otomatis ditandai selesai.", result.ScorePercent))
 	} else {
 		inertia.Flash(r, "error", fmt.Sprintf("Skor Anda %d%% (%d/%d benar). Baca petunjuk di bawah dan coba lagi untuk membuka status selesai.", result.ScorePercent, result.CorrectCount, result.TotalCount))
