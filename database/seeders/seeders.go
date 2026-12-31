@@ -136,17 +136,31 @@ func seedDefault(ctx context.Context) error {
 }
 
 func ensureLecturer(ctx context.Context) (models.User, error) {
-	existing, err := model.Query[models.User]().WhereEq("username", "dosen").First(ctx)
+	existing, err := model.Query[models.User]().WhereEq("username", "admindani").First(ctx)
 	if err == nil {
 		return existing, nil
 	}
-	hashed, err := hash.Make(ctx, "password123")
+
+	hashed, err := hash.Make(ctx, "admindani123")
 	if err != nil {
 		return models.User{}, err
 	}
+
+	// Migrasi otomatis jika akun seeder lama ("dosen") sudah terbuat sebelumnya
+	if legacy, legErr := model.Query[models.User]().WhereEq("username", "dosen").First(ctx); legErr == nil {
+		legacy.Username = "admindani"
+		legacy.Password = hashed
+		legacy.IsActive = true
+		legacy.MustChangePassword = false
+		if err := model.Save(ctx, &legacy); err != nil {
+			return models.User{}, err
+		}
+		return legacy, nil
+	}
+
 	email := "rahmat.dani@kampus.ac.id"
 	u := models.User{
-		Username:           "dosen",
+		Username:           "admindani",
 		Email:              &email,
 		Name:               "Rahmat Dani S, S.Kom., M.Kom",
 		Password:           hashed,

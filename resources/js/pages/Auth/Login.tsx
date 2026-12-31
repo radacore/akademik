@@ -1,16 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
-import { ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
-
-const DEMO_ACCOUNTS = [
-    { role: 'Dosen Pengampu', username: 'dosen', password: 'password123' },
-    { role: 'Mahasiswa AK 24 (Ilkom)', username: '24010001', password: '24010001' },
-    { role: 'Mahasiswa AS 25 (SI)', username: '25020001', password: '25020001' },
-];
+import { ShieldCheck } from 'lucide-react';
 
 export default function Login() {
-    const [showDemo, setShowDemo] = useState(false);
-
     return (
         <div className="flex min-h-screen flex-col bg-[#F5F6F1]">
             <Head title="Masuk" />
@@ -62,7 +53,7 @@ export default function Login() {
                                         type="text"
                                         autoComplete="username"
                                         required
-                                        placeholder="Contoh: 24010001 atau dosen"
+                                        placeholder="Masukkan NIM atau username"
                                         className="mt-1.5 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 text-sm text-[#112420] placeholder:text-slate-400 focus:border-[#0E4D45] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E4D45]/15"
                                     />
                                     {errors.username && (
@@ -118,29 +109,6 @@ export default function Login() {
                             </>
                         )}
                     </Form>
-                </div>
-
-                <div className="card-surface animate-card stagger-2 mt-4 px-5 py-3.5">
-                    <button
-                        type="button"
-                        onClick={() => setShowDemo((v) => !v)}
-                        className="flex w-full items-center justify-between text-xs font-semibold text-[#0E4D45]"
-                    >
-                        <span>Akun pengujian bawaan (Seeder)</span>
-                        {showDemo ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                    </button>
-                    {showDemo && (
-                        <div className="mt-3 divide-y divide-slate-100 border-t border-slate-100 pt-2 text-xs">
-                            {DEMO_ACCOUNTS.map((acc) => (
-                                <div key={acc.username} className="flex items-center justify-between py-2">
-                                    <span className="text-slate-600">{acc.role}</span>
-                                    <span className="font-mono text-[11px] font-semibold text-[#0E4D45]">
-                                        {acc.username} / {acc.password}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    )}
                 </div>
             </main>
         </div>

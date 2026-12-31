@@ -40,7 +40,7 @@ func TestLecturerFlowCreateClassThenCourseThenImportStudents(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 
-	lecturer, err := model.Query[models.User]().WhereEq("username", "dosen").First(ctx)
+	lecturer, err := model.Query[models.User]().WhereEq("username", "admindani").First(ctx)
 	if err != nil {
 		t.Fatalf("find seeded lecturer: %v", err)
 	}
@@ -199,7 +199,7 @@ func TestShowcaseSubmissionAndProgressExport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	lecturer, err := model.Query[models.User]().WhereEq("username", "dosen").First(ctx)
+	lecturer, err := model.Query[models.User]().WhereEq("username", "admindani").First(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,7 +236,7 @@ func TestLecturerCanToggleQuizRequirementPolicy(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 
-	lecturer, err := model.Query[models.User]().WhereEq("username", "dosen").First(ctx)
+	lecturer, err := model.Query[models.User]().WhereEq("username", "admindani").First(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -292,7 +292,7 @@ func TestLecturerCanCreateCourseWithInlineNewCurriculum(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 
-	lecturer, err := model.Query[models.User]().WhereEq("username", "dosen").First(ctx)
+	lecturer, err := model.Query[models.User]().WhereEq("username", "admindani").First(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -326,7 +326,7 @@ func TestCurriculumXLSXTemplateDownloadAndImport(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 
-	lecturer, err := model.Query[models.User]().WhereEq("username", "dosen").First(ctx)
+	lecturer, err := model.Query[models.User]().WhereEq("username", "admindani").First(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -479,7 +479,7 @@ func TestOnDemandPerMeetingWorkflow(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 
-	lecturer, err := model.Query[models.User]().WhereEq("username", "dosen").First(ctx)
+	lecturer, err := model.Query[models.User]().WhereEq("username", "admindani").First(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -616,7 +616,7 @@ func TestAdminStudentsIndexFilterPaginationAndCRUD(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 
-	lecturer, err := model.Query[models.User]().WhereEq("username", "dosen").First(ctx)
+	lecturer, err := model.Query[models.User]().WhereEq("username", "admindani").First(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
