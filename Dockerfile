@@ -7,8 +7,7 @@ RUN npm ci
 
 COPY tsconfig.json vite.config.ts ./
 COPY resources ./resources
-COPY public ./public
-RUN npm run build
+RUN mkdir -p public && npm run build
 
 # Stage 2: Build static Linux amd64 Go binary
 FROM golang:bookworm AS go-builder
