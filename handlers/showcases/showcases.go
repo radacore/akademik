@@ -19,9 +19,10 @@ import (
 )
 
 type ListFilters struct {
-	ClassroomID int64  `query:"classroom_id"`
-	Status      string `query:"status"`
-	Q           string `query:"q"`
+	ClassroomID   int64  `query:"classroom_id"`
+	MeetingNumber int16  `query:"meeting_number"`
+	Status        string `query:"status"`
+	Q             string `query:"q"`
 }
 
 type ShowcaseRow struct {
@@ -33,6 +34,9 @@ type ShowcaseRow struct {
 	ClassroomCode    string    `json:"classroom_code"`
 	CourseID         int64     `json:"course_id"`
 	CourseTitle      string    `json:"course_title"`
+	ChapterID        *int64    `json:"chapter_id"`
+	MeetingNumber    *int16    `json:"meeting_number"`
+	ChapterTitle     *string   `json:"chapter_title"`
 	ProjectType      string    `json:"project_type"`
 	Title            string    `json:"title"`
 	Description      string    `json:"description"`
@@ -46,8 +50,16 @@ type ShowcaseRow struct {
 	CreatedAt        time.Time `json:"created_at"`
 }
 
+type ChapterOption struct {
+	ID            int64  `json:"id"`
+	CourseID      int64  `json:"course_id"`
+	MeetingNumber int16  `json:"meeting_number"`
+	Title         string `json:"title"`
+}
+
 type StoreShowcaseForm struct {
 	CourseID    int64       `json:"course_id"`
+	ChapterID   int64       `json:"chapter_id"`
 	ProjectType string      `json:"project_type"`
 	Title       string      `json:"title"`
 	Description string      `json:"description"`
@@ -77,6 +89,7 @@ func Index(r *web.Request) *web.Response {
 		select s.id, s.user_id, u.name as student_name, u.nim as student_nim,
 		       s.classroom_id, cl.code as classroom_code,
 		       s.course_id, co.title as course_title,
+		       s.chapter_id, ch.meeting_number, ch.title as chapter_title,
 		       s.project_type, s.title, s.description, s.team_members,
 		       s.demo_url, s.repo_url, s.thumbnail_path, s.tech_tags,
 		       s.status, s.lecturer_feedback, s.created_at
@@ -84,6 +97,7 @@ func Index(r *web.Request) *web.Response {
 		join users u on u.id = s.user_id
 		join classrooms cl on cl.id = s.classroom_id
 		join courses co on co.id = s.course_id
+		left join chapters ch on ch.id = s.chapter_id
 		where 1=1
 	`
 	var args []any
@@ -98,6 +112,11 @@ func Index(r *web.Request) *web.Response {
 	} else if filters.ClassroomID > 0 {
 		sql += " and s.classroom_id = ?"
 		args = append(args, filters.ClassroomID)
+	}
+
+	if filters.MeetingNumber > 0 {
+		sql += " and ch.meeting_number = ?"
+		args = append(args, filters.MeetingNumber)
 	}
 
 	if st := strings.TrimSpace(filters.Status); st != "" {
@@ -125,10 +144,35 @@ func Index(r *web.Request) *web.Response {
 		classes, _ = model.Query[models.Classroom]().OrderBy("cohort_year").OrderBy("code").Get(r)
 	}
 
+	type meetingOpt struct {
+		MeetingNumber int16 `json:"meeting_number"`
+	}
+	var meetingRows []meetingOpt
+	if user.IsStudent() && user.ClassroomID != nil {
+		meetingRows, _ = db.Select[meetingOpt](r, `
+			select distinct ch.meeting_number
+			from chapters ch
+			join courses co on co.curriculum_id = ch.curriculum_id
+			where co.classroom_id = ?
+			order by ch.meeting_number asc
+		`, *user.ClassroomID)
+	} else {
+		meetingRows, _ = db.Select[meetingOpt](r, `
+			select distinct ch.meeting_number
+			from chapters ch
+			order by ch.meeting_number asc
+		`)
+	}
+	meetingNumbers := make([]int16, 0, len(meetingRows))
+	for _, mr := range meetingRows {
+		meetingNumbers = append(meetingNumbers, mr.MeetingNumber)
+	}
+
 	return inertia.Render("Showcases/Index", inertia.Props{
-		"showcases": rows,
-		"classes":   classes,
-		"filters":   filters,
+		"showcases":       rows,
+		"classes":         classes,
+		"meeting_numbers": meetingNumbers,
+		"filters":         filters,
 	})
 }
 
@@ -138,15 +182,32 @@ func Create(r *web.Request) *web.Response {
 	}
 	user := models.CurrentUser(r)
 	courses := []models.Course{}
+	chapters := []ChapterOption{}
 	if user.ClassroomID != nil {
 		courses, _ = model.Query[models.Course]().
 			WhereEq("classroom_id", *user.ClassroomID).
 			WhereEq("is_published", true).
 			OrderBy("id").
 			Get(r)
+		for _, co := range courses {
+			chs, _ := model.Query[models.Chapter]().
+				WhereEq("curriculum_id", co.CurriculumID).
+				OrderBy("meeting_number").
+				OrderBy("sort_order").
+				Get(r)
+			for _, ch := range chs {
+				chapters = append(chapters, ChapterOption{
+					ID:            ch.ID,
+					CourseID:      co.ID,
+					MeetingNumber: ch.MeetingNumber,
+					Title:         ch.Title,
+				})
+			}
+		}
 	}
 	return inertia.Render("Showcases/Create", inertia.Props{
-		"courses": courses,
+		"courses":  courses,
+		"chapters": chapters,
 	})
 }
 
@@ -207,11 +268,22 @@ func Store(r *web.Request) *web.Response {
 		teamPtr = &v
 	}
 
+	var chapterPtr *int64
+	if form.ChapterID > 0 {
+		ch, chErr := model.Find[models.Chapter](r, form.ChapterID)
+		if chErr != nil || ch.CurriculumID != course.CurriculumID {
+			return web.Invalid("chapter_id", "Pertemuan tidak valid untuk mata kuliah ini.")
+		}
+		cid := ch.ID
+		chapterPtr = &cid
+	}
+
 	user := models.CurrentUser(r)
 	sc := models.Showcase{
 		UserID:        user.ID,
 		ClassroomID:   course.ClassroomID,
 		CourseID:      course.ID,
+		ChapterID:     chapterPtr,
 		ProjectType:   form.ProjectType,
 		Title:         strings.TrimSpace(form.Title),
 		Description:   strings.TrimSpace(form.Description),

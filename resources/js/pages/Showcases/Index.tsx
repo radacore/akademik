@@ -17,6 +17,9 @@ interface ShowcaseRow {
     classroom_code: string;
     course_id: number;
     course_title: string;
+    chapter_id: number | null;
+    meeting_number: number | null;
+    chapter_title: string | null;
     project_type: string;
     title: string;
     description: string;
@@ -32,7 +35,8 @@ interface ShowcaseRow {
 interface Props {
     showcases: ShowcaseRow[];
     classes: Classroom[];
-    filters: { classroom_id: number; status: string; q: string };
+    meeting_numbers?: number[];
+    filters: { classroom_id: number; meeting_number?: number; status: string; q: string };
 }
 
 function parseTags(raw: string): string[] {
@@ -44,12 +48,13 @@ function parseTags(raw: string): string[] {
     }
 }
 
-export default function ShowcasesIndex({ showcases, classes, filters }: Props) {
+export default function ShowcasesIndex({ showcases, classes, meeting_numbers = [], filters }: Props) {
     const user = usePage<SharedPageProps>().props.auth.user;
     const isLecturer = user?.role === 'lecturer';
 
     const [q, setQ] = useState(filters.q ?? '');
     const [classroomID, setClassroomID] = useState(filters.classroom_id ? String(filters.classroom_id) : '');
+    const [meetingNumber, setMeetingNumber] = useState(filters.meeting_number ? String(filters.meeting_number) : '');
     const [status, setStatus] = useState(filters.status ?? '');
     const [reviewTarget, setReviewTarget] = useState<ShowcaseRow | null>(null);
     const [reviewStatus, setReviewStatus] = useState('approved');
@@ -66,6 +71,7 @@ export default function ShowcasesIndex({ showcases, classes, filters }: Props) {
             {
                 q: q || undefined,
                 classroom_id: classroomID || undefined,
+                meeting_number: meetingNumber || undefined,
                 status: status || undefined,
             },
             { preserveState: true, replace: true },
@@ -140,6 +146,20 @@ export default function ShowcasesIndex({ showcases, classes, filters }: Props) {
                         ))}
                     </select>
                 )}
+                {meeting_numbers.length > 0 && (
+                    <select
+                        value={meetingNumber}
+                        onChange={(e) => setMeetingNumber(e.target.value)}
+                        className="rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2 text-sm focus:border-[#0E4D45] focus:bg-white focus:outline-none"
+                    >
+                        <option value="">Semua Pertemuan</option>
+                        {meeting_numbers.map((num) => (
+                            <option key={num} value={num}>
+                                Pertemuan {num}
+                            </option>
+                        ))}
+                    </select>
+                )}
                 <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
@@ -203,8 +223,13 @@ export default function ShowcasesIndex({ showcases, classes, filters }: Props) {
                                 </div>
 
                                 <div className="flex flex-1 flex-col p-5">
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center gap-1.5">
                                         <StatusBadge status={sc.classroom_code} label={sc.classroom_code} />
+                                        {sc.meeting_number !== null && sc.meeting_number !== undefined && (
+                                            <span className="rounded-full bg-[#0E4D45] px-2.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                                                Pertemuan {sc.meeting_number}
+                                            </span>
+                                        )}
                                         <StatusBadge status={sc.project_type} />
                                     </div>
                                     <h3 className="mt-3 text-base font-semibold text-[#112420]">{sc.title}</h3>
@@ -362,7 +387,7 @@ export default function ShowcasesIndex({ showcases, classes, filters }: Props) {
                 title={zoomTarget?.title ?? 'Pratinjau Karya'}
                 subtitle={
                     zoomTarget
-                        ? `${zoomTarget.student_name}${zoomTarget.student_nim ? ` (${zoomTarget.student_nim})` : ''} · ${zoomTarget.classroom_code}`
+                        ? `${zoomTarget.student_name}${zoomTarget.student_nim ? ` (${zoomTarget.student_nim})` : ''} · ${zoomTarget.classroom_code}${zoomTarget.meeting_number ? ` · Pertemuan ${zoomTarget.meeting_number}` : ''}`
                         : undefined
                 }
                 maxWidth="xl"

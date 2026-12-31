@@ -9,9 +9,25 @@ interface CourseOpt {
     title: string;
 }
 
-export default function ShowcasesCreate({ courses }: { courses: CourseOpt[] }) {
+interface ChapterOpt {
+    id: number;
+    course_id: number;
+    meeting_number: number;
+    title: string;
+}
+
+export default function ShowcasesCreate({
+    courses,
+    chapters = [],
+}: {
+    courses: CourseOpt[];
+    chapters?: ChapterOpt[];
+}) {
+    const [selectedCourseId, setSelectedCourseId] = useState<string>(courses[0] ? String(courses[0].id) : '');
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [fileName, setFileName] = useState<string>('');
+
+    const courseChapters = chapters.filter((ch) => String(ch.course_id) === selectedCourseId);
 
     useEffect(() => {
         return () => {
@@ -114,7 +130,8 @@ export default function ShowcasesCreate({ courses }: { courses: CourseOpt[] }) {
                                             id="course_id"
                                             name="course_id"
                                             required
-                                            defaultValue={courses[0]?.id ?? ''}
+                                            value={selectedCourseId}
+                                            onChange={(e) => setSelectedCourseId(e.target.value)}
                                             className="mt-1.5 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 text-sm focus:border-[#0E4D45] focus:bg-white focus:outline-none"
                                         >
                                             {courses.map((c) => (
@@ -125,20 +142,45 @@ export default function ShowcasesCreate({ courses }: { courses: CourseOpt[] }) {
                                         </select>
                                     </div>
                                     <div>
-                                        <label htmlFor="project_type" className="block text-xs font-semibold text-slate-700">
-                                            Jenis Karya
+                                        <label htmlFor="chapter_id" className="block text-xs font-semibold text-slate-700">
+                                            Pertemuan Praktik
                                         </label>
                                         <select
-                                            id="project_type"
-                                            name="project_type"
-                                            defaultValue="practice"
+                                            id="chapter_id"
+                                            name="chapter_id"
+                                            required={courseChapters.length > 0}
+                                            defaultValue={courseChapters[0]?.id ?? ''}
+                                            key={selectedCourseId}
                                             className="mt-1.5 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 text-sm focus:border-[#0E4D45] focus:bg-white focus:outline-none"
                                         >
-                                            <option value="practice">Latihan Mandiri / Praktik</option>
-                                            <option value="uts">Mini Project UTS</option>
-                                            <option value="uas">Proyek Akhir UAS</option>
+                                            {courseChapters.length === 0 ? (
+                                                <option value="">Umum / Tanpa Pertemuan</option>
+                                            ) : (
+                                                courseChapters.map((ch) => (
+                                                    <option key={ch.id} value={ch.id}>
+                                                        Pertemuan {ch.meeting_number} — {ch.title}
+                                                    </option>
+                                                ))
+                                            )}
                                         </select>
+                                        {errors.chapter_id && <p className="mt-1 text-xs text-red-600">{errors.chapter_id}</p>}
                                     </div>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="project_type" className="block text-xs font-semibold text-slate-700">
+                                        Jenis Karya
+                                    </label>
+                                    <select
+                                        id="project_type"
+                                        name="project_type"
+                                        defaultValue="practice"
+                                        className="mt-1.5 block w-full rounded-xl border border-[#DCE4E0] bg-[#FAFBF9] px-3.5 py-2.5 text-sm focus:border-[#0E4D45] focus:bg-white focus:outline-none"
+                                    >
+                                        <option value="practice">Latihan Mandiri / Praktik Pertemuan</option>
+                                        <option value="uts">Mini Project UTS</option>
+                                        <option value="uas">Proyek Akhir UAS</option>
+                                    </select>
                                 </div>
 
                                 <div>

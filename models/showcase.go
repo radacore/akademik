@@ -18,6 +18,7 @@ type Showcase struct {
 	UserID           int64     `json:"user_id"`
 	ClassroomID      int64     `json:"classroom_id"`
 	CourseID         int64     `json:"course_id"`
+	ChapterID        *int64    `json:"chapter_id"`
 	ProjectType      string    `json:"project_type"`
 	Title            string    `json:"title"`
 	Description      string    `json:"description"`

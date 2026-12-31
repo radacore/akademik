@@ -44,6 +44,7 @@ export interface CourseProgressSummary {
     post_uts_done: boolean;
     extension_done: boolean;
     has_showcase: boolean;
+    showcase_count: number;
     resume_lesson_id: number | null;
 }
 

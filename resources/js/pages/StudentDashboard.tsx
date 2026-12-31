@@ -201,24 +201,15 @@ export default function StudentDashboard({ classroom, courses }: Props) {
                                                     title={`Pertemuan Praktik (${course.progress.completed_meetings}/${course.progress.active_meetings_count} tuntas)`}
                                                     desc="Selesaikan seluruh pertemuan praktik yang tersedia"
                                                 />
-                                                {course.progress.has_pre_uts_lessons && (
-                                                    <CheckItem
-                                                        done={course.progress.pre_uts_done}
-                                                        title="Modul Pra-UTS (Pertemuan 1–7)"
-                                                        desc="Tuntaskan seluruh modul praktik sebelum UTS"
-                                                    />
-                                                )}
-                                                {course.progress.has_post_uts_lessons && (
-                                                    <CheckItem
-                                                        done={course.progress.post_uts_done}
-                                                        title="Modul Pasca-UTS (Pertemuan 9–14)"
-                                                        desc="Tuntaskan seluruh modul praktik setelah UTS"
-                                                    />
-                                                )}
                                                 <CheckItem
-                                                    done={course.progress.has_showcase}
-                                                    title="Menambahkan Proyek Showcase"
-                                                    desc="Upload tautan Demo Live & GitHub"
+                                                    done={
+                                                        course.progress.active_meetings_count > 0
+                                                            ? course.progress.showcase_count >=
+                                                              course.progress.active_meetings_count
+                                                            : course.progress.has_showcase
+                                                    }
+                                                    title={`Karya Showcase (${course.progress.showcase_count}/${course.progress.active_meetings_count} pertemuan)`}
+                                                    desc="Unggah screenshot hasil praktik setiap pertemuan"
                                                 />
                                                 {course.curriculum_track === 'full' && (
                                                     <CheckItem

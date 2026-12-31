@@ -15,4 +15,5 @@ var All = []db.Migration{
 	{Name: "2026_12_10_000003_add_attachment_to_lessons", Run: addAttachmentToLessons},
 	{Name: "2026_12_10_000004_add_ai_context_to_curriculums", Run: addAIContextToCurriculums},
 	{Name: "2026_12_30_000005_add_allow_code_copy_to_chapters", Run: addAllowCodeCopyToChapters},
+	{Name: "2026_12_31_000006_add_chapter_id_to_showcases", Run: addChapterIDToShowcases},
 }

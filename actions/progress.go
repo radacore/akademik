@@ -27,6 +27,7 @@ type CourseProgressSummary struct {
 	PostUTSDone         bool   `json:"post_uts_done"`
 	ExtensionDone       bool   `json:"extension_done"`
 	HasShowcase         bool   `json:"has_showcase"`
+	ShowcaseCount       int    `json:"showcase_count"`
 	ResumeLessonID      *int64 `json:"resume_lesson_id"`
 }
 
@@ -119,11 +120,12 @@ func CalculateCourseProgress(ctx context.Context, userID int64, course models.Co
 	summary.PostUTSDone = postUTSTotal > 0 && postUTSDone == postUTSTotal
 	summary.ExtensionDone = extTotal == 0 || extDone == extTotal
 
-	hasShowcase, _ := db.Table("showcases").
+	showcaseCount, _ := db.Table("showcases").
 		Where("user_id", "=", userID).
 		Where("course_id", "=", course.ID).
-		Exists(ctx)
-	summary.HasShowcase = hasShowcase
+		Count(ctx)
+	summary.ShowcaseCount = int(showcaseCount)
+	summary.HasShowcase = showcaseCount > 0
 
 	return summary, nil
 }
